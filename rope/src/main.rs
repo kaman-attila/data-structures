@@ -13,7 +13,19 @@ fn new_leaf(text: &str) -> *mut Node {
 }
 
 fn concat(left: &mut Node, right: &mut Node) -> *mut Node {
-    todo!();
+    let layout = std::alloc::Layout::new::<Node>();
+    unsafe {
+        let node: *mut Node = std::alloc::alloc(layout) as *mut Node;
+        if node.is_null() {
+            std::alloc::handle_alloc_error(layout);
+        }
+        (*node).weight = length(left);
+        (*node).left = left;
+        (*node).right = right;
+        (*node).buffer = ['\0'; LEAF_CAPACITY];
+        (*node).size = 0;
+        node
+    }
 }
 
 fn length(rope: &mut Node) -> usize {
