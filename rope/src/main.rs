@@ -67,38 +67,53 @@ fn length(rope: *mut Node) -> usize {
         while !(*current).right.is_null() {
             length += (*current).weight;
             current = (*current).right;
-        } 
+        }
         length += (*current).weight;
     }
 
     length
 }
 
-fn at(rope: &mut Node, i: usize) -> Option<char> {
-    todo!();
+fn at(rope: *mut Node, mut i: usize) -> Option<char> {
+    if i >= length(rope) {
+        return None;
+    }
+
+    unsafe {
+        let mut current = rope;
+        while !(*current).left.is_null() {
+            if i < (*current).weight {
+                current = (*current).left;
+            } else {
+                i -= (*current).weight;
+                current = (*current).right;
+            }
+        }
+        Some((*current).buffer[i])
+    }
 }
 
 fn from_str(text: &str) -> *mut Node {
     todo!();
 }
 
-fn insert(rope: &mut Node, pos: usize, text: &str) {
+fn insert(rope: *mut Node, pos: usize, text: &str) {
     todo!();
 }
 
-fn delete_char(rope: &mut Node, pos: usize) {
+fn delete_char(rope: *mut Node, pos: usize) {
     todo!();
 }
 
-fn to_string(rope: &mut Node) -> String {
+fn to_string(rope: *mut Node) -> String {
     todo!();
 }
 
-fn debug(rope: &mut Node) {
+fn debug(rope: *mut Node) {
     todo!();
 }
 
-fn free_rope(rope: &mut Node) {
+fn free_rope(rope: *mut Node) {
     todo!();
 }
 
