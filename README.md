@@ -12,6 +12,7 @@ Different data structures and algorithms implemented from scratch in Rust, organ
 * `weighted_graph`: Shortest path finder in weighted graphs using Dijkstra, Topological order (with DFS) and Bellman-Ford algorithms
 * `ring_buffer`: Ring buffer queue data structure
 * `spanning_tree`: Minimum spanning tree finder for weighted undirected graphs using Kruskal (with Union-Find) and Prim algorithms
+* `rope`: Rope text editor data structure built on a weighted binary tree
 
 ## Usage
 
