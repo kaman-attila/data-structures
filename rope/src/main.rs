@@ -1,3 +1,5 @@
+use std::ptr::null_mut;
+
 const LEAF_CAPACITY: usize = 10;
 
 struct Node {
@@ -9,7 +11,32 @@ struct Node {
 }
 
 fn new_leaf(text: &str) -> *mut Node {
-    todo!();
+    let char_count = text.chars().count();
+    if char_count > LEAF_CAPACITY {
+        panic!("leaf text '{}' is longer than {} chars", text, LEAF_CAPACITY);
+    }
+
+    let mut buffer = ['\0'; LEAF_CAPACITY];
+    for (i, c) in text.chars().enumerate() {
+        buffer[i] = c;
+    }
+
+
+    let layout = std::alloc::Layout::new::<Node>();
+    unsafe {
+        let node = std::alloc::alloc(layout) as *mut Node;
+        if node.is_null() {
+            std::alloc::handle_alloc_error(layout);
+        }
+        node.write(Node {
+            weight: char_count,
+            left: std::ptr::null_mut(),
+            right: std::ptr::null_mut(),
+            buffer,
+            size: char_count,
+        });
+        node
+    }
 }
 
 fn concat(left: &mut Node, right: &mut Node) -> *mut Node {
