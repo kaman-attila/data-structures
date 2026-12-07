@@ -206,7 +206,30 @@ fn collect(node: *mut Node, text: &mut String) {
 }
 
 fn debug(rope: *mut Node) {
-    todo!();
+    print_node(rope, 0);
+    println!();
+}
+
+fn print_node(node: *mut Node, depth: usize) {
+    let indent = "  ".repeat(depth);
+
+    if node.is_null() {
+        println!("{}(empty)", indent);
+        return;
+    }
+
+    unsafe {
+        if (*node).left.is_null() {
+            let buffer = (*node).buffer;
+            let size = (*node).size;
+            let text: String = buffer[..size].iter().collect();
+            println!("{}{:?}", indent, text);
+        } else {
+            println!("{}[{}]", indent, (*node).weight);
+            print_node((*node).left, depth + 1);
+            print_node((*node).right, depth + 1);
+        }
+    }
 }
 
 fn free_rope(rope: *mut Node) {
@@ -216,13 +239,13 @@ fn free_rope(rope: *mut Node) {
 fn main() {
     let a = concat(new_leaf("I am "), new_leaf("fed "));
     let b = concat(new_leaf("up "), concat(new_leaf("with "), new_leaf("Rust")));
-    let mut rope = concat(a, b);
+    let rope = concat(a, b);
     debug(rope);
 
     insert(rope, 5, "not ");
     debug(rope);
 
-    insert(rope, 24, " anymore :-)");
+    insert(rope, 25, " anymore :-)");
     debug(rope);
 
     for _ in 0..4 {
