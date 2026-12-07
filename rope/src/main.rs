@@ -39,7 +39,7 @@ fn new_leaf(text: &str) -> *mut Node {
     }
 }
 
-fn concat(left: &mut Node, right: &mut Node) -> *mut Node {
+fn concat(left: *mut Node, right: *mut Node) -> *mut Node {
     let layout = std::alloc::Layout::new::<Node>();
     unsafe {
         let node: *mut Node = std::alloc::alloc(layout) as *mut Node;
@@ -97,8 +97,51 @@ fn from_str(text: &str) -> *mut Node {
     todo!();
 }
 
-fn insert(rope: *mut Node, pos: usize, text: &str) {
-    todo!();
+fn insert(rope: *mut Node, mut pos: usize, text: &str) {
+    if pos > length(rope) {
+        return;
+    }
+
+    let text_length = text.chars().count();
+    if text_length == 0 {
+        return;
+    }
+
+    unsafe {
+        let mut current = rope;
+        while !(*current).left.is_null() {
+            if pos < (*current).weight {
+                (*current).weight += text_length;
+                current = (*current).left;
+            } else {
+                pos -= (*current).weight;
+                current = (*current).right;
+            }
+        }
+
+        if (*current).size + text_length <= LEAF_CAPACITY {
+            for c in (pos..(*current).size).rev() {
+                (*current).buffer[c + text_length] = (*current).buffer[c];
+            }
+
+            for (n, ch) in text.chars().enumerate() {
+                (*current).buffer[pos + n] = ch;
+            }
+
+            (*current).size += text_length;
+            (*current).weight += text_length;
+        } else {
+            let buffer = (*current).buffer;
+
+            let before: String = buffer[..pos].iter().collect();
+            let after: String = buffer[pos..(*current).size].iter().collect();
+
+            (*current).left = new_leaf(&before);
+            (*current).right = concat(from_str(text), new_leaf(&after));
+            (*current).weight = pos;
+            (*current).size = 0;
+        }
+    }
 }
 
 fn delete_char(rope: *mut Node, mut pos: usize) {
