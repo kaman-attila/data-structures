@@ -101,8 +101,29 @@ fn insert(rope: *mut Node, pos: usize, text: &str) {
     todo!();
 }
 
-fn delete_char(rope: *mut Node, pos: usize) {
-    todo!();
+fn delete_char(rope: *mut Node, mut pos: usize) {
+    if pos >= length(rope) {
+        return;
+    }
+
+    unsafe {
+        let mut current = rope;
+        while !(*current).left.is_null() {
+            if pos < (*current).weight {
+                (*current).weight -= 1;
+                current = (*current).left;
+            } else {
+                pos -= (*current).weight;
+                current = (*current).right;
+            }
+        }
+
+        for c in pos..((*current).size - 1) {
+            (*current).buffer[c] = (*current).buffer[c + 1];
+        }
+        (*current).size -= 1;
+        (*current).weight -= 1;
+    }
 }
 
 fn to_string(rope: *mut Node) -> String {
