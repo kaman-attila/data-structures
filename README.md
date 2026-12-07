@@ -13,6 +13,7 @@ Different data structures and algorithms implemented from scratch in Rust, organ
 * `ring_buffer`: Ring buffer queue data structure
 * `spanning_tree`: Minimum spanning tree finder for weighted undirected graphs using Kruskal (with Union-Find) and Prim algorithms
 * `rope`: Rope text editor data structure built on a weighted binary tree
+* `lzw`: LZW text compression and decompression using a trie with manual memory management
 
 ## Usage
 
