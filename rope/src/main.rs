@@ -214,5 +214,30 @@ fn free_rope(rope: *mut Node) {
 }
 
 fn main() {
-    println!("Hello, world!");
+    let a = concat(new_leaf("I am "), new_leaf("fed "));
+    let b = concat(new_leaf("up "), concat(new_leaf("with "), new_leaf("Rust")));
+    let mut rope = concat(a, b);
+    debug(rope);
+
+    insert(rope, 5, "not ");
+    debug(rope);
+
+    insert(rope, 24, " anymore :-)");
+    debug(rope);
+
+    for _ in 0..4 {
+        delete_char(rope, 5);
+    }
+    debug(rope);
+
+    for i in [0, 5, 12, 100] {
+        println!("at({}) = {:?}", i, at(rope, i));
+    }
+    println!("{}", to_string(rope));
+
+    let long = from_str("The quick brown fox jumps over the lazy dog and keeps running");
+    debug(long);
+
+    free_rope(rope);
+    free_rope(long);
 }
