@@ -182,7 +182,27 @@ fn delete_char(rope: *mut Node, mut pos: usize) {
 }
 
 fn to_string(rope: *mut Node) -> String {
-    todo!();
+    let mut text = String::new();
+
+    if !rope.is_null() {
+        collect(rope, &mut text);
+    }
+
+    text
+}
+
+fn collect(node: *mut Node, text: &mut String) {
+    unsafe {
+        if (*node).left.is_null() {
+            let buffer = (*node).buffer;
+            let size = (*node).size;
+            text.extend(&buffer[..size]);
+            return;
+        }
+
+        collect((*node).left, text);
+        collect((*node).right, text);
+    }
 }
 
 fn debug(rope: *mut Node) {
