@@ -94,7 +94,19 @@ fn at(rope: *mut Node, mut i: usize) -> Option<char> {
 }
 
 fn from_str(text: &str) -> *mut Node {
-    todo!();
+    let char_count = text.chars().count();
+
+    if char_count <= LEAF_CAPACITY {
+        return new_leaf(text);
+    }
+
+    let mid = text
+        .char_indices()
+        .nth(char_count / 2)
+        .map(|(byte_index, _)| byte_index)
+        .unwrap();
+
+    concat(from_str(&text[..mid]), from_str(&text[mid..]))
 }
 
 fn insert(rope: *mut Node, mut pos: usize, text: &str) {
