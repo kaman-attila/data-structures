@@ -233,7 +233,17 @@ fn print_node(node: *mut Node, depth: usize) {
 }
 
 fn free_rope(rope: *mut Node) {
-    todo!();
+    if rope.is_null() {
+        return;
+    }
+
+    unsafe {
+        free_rope((*rope).left);
+        free_rope((*rope).right);
+
+        let layout = std::alloc::Layout::new::<Node>();
+        std::alloc::dealloc(rope as *mut u8, layout);
+    }
 }
 
 fn main() {
