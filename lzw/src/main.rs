@@ -37,6 +37,20 @@ fn letter_index(c: char) -> Option<usize> {
     None
 }
 
+fn init_trie() -> (*mut TrieNode, u32) {
+    let root = new_node(0);
+    let mut code = 1;
+
+    unsafe {
+        for i in 0..ALPHABET_SIZE {
+            (*root).children[i] = new_node(code);
+            code += 1;
+        }
+    }
+
+    (root, code)
+}
+
 fn main() {
     println!("Hello, world!");
 }
