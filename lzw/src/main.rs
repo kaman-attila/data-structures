@@ -102,6 +102,25 @@ fn count_nodes(root: *mut TrieNode) -> usize {
     node_count
 }
 
+fn debug(root: *mut TrieNode) {
+    todo!()
+}
+
+fn free_trie(root: *mut TrieNode) {
+    if root.is_null() {
+        return;
+    }
+
+    unsafe {
+        for child in (*root).children {
+            free_trie(child);
+        }
+
+        let layout = std::alloc::Layout::new::<TrieNode>();
+        std::alloc::dealloc(root as *mut u8, layout);
+    }
+}
+
 fn main() {
     println!("Hello, world!");
 }
