@@ -1,6 +1,6 @@
-const ALPHABET: [char; 28] = [
-    'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'l', 'o', 'p', 'q', 'r',
-    's', 't', 'u', 'v', 'w', 'x', 'y', 'z', ' ',
+const ALPHABET: [char; 27] = [
+    'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's',
+    't', 'u', 'v', 'w', 'x', 'y', 'z', ' ',
 ];
 const ALPHABET_SIZE: usize = ALPHABET.len();
 
@@ -183,5 +183,58 @@ fn free_trie(root: *mut TrieNode) {
 }
 
 fn main() {
-    println!("Hello, world!");
+    println!("letter_index('a') = {:?}", letter_index('a'));
+    println!("letter_index('z') = {:?}", letter_index('z'));
+    println!("letter_index(' ') = {:?}", letter_index(' '));
+    println!("letter_index('A') = {:?}", letter_index('A'));
+    println!();
+
+    let node = new_node(42);
+    unsafe {
+        println!("new_node(42).code = {}", (*node).code);
+    }
+    println!("count_nodes(single node) = {}", count_nodes(node));
+    free_trie(node);
+    println!();
+
+    let (root, next_code) = init_trie();
+    debug(root);
+    println!("next free code = {}", next_code);
+    println!("count_nodes(init_trie) = {}", count_nodes(root));
+    free_trie(root);
+    println!();
+
+    let table: Vec<(u32, char)> = vec![(0, '\0'), (0, 'a'), (0, 'b'), (1, 'b'), (3, 'b')];
+    println!("string_of(0) = {:?}", string_of(&table, 0));
+    println!("string_of(1) = {:?}", string_of(&table, 1));
+    println!("string_of(3) = {:?}", string_of(&table, 3));
+    println!("string_of(4) = {:?}", string_of(&table, 4));
+    println!();
+
+    let codes = encode("abbabbabab");
+    println!("encode(\"abbabbabab\") = {:?}", codes);
+    println!("decode = {:?}", decode(&codes));
+    println!();
+
+    let codes = encode("aaaaaaa");
+    println!("encode(\"aaaaaaa\") = {:?}", codes);
+    println!("decode = {:?}", decode(&codes));
+    println!();
+
+    let codes = encode("");
+    println!("encode(\"\") = {:?}", codes);
+    println!("decode = {:?}", decode(&codes));
+    println!();
+
+    let codes = encode("a");
+    println!("encode(\"a\") = {:?}", codes);
+    println!("decode = {:?}", decode(&codes));
+    println!();
+
+    let text = "to be or not to be";
+    let codes = encode(text);
+    println!("encode({:?}) = {:?}", text, codes);
+    println!("decode = {:?}", decode(&codes));
+    println!("{} chars -> {} codes", text.chars().count(), codes.len());
+    println!();
 }
