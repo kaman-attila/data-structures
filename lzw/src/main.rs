@@ -144,7 +144,8 @@ fn string_of(table: &Vec<(u32, char)>, mut code: u32) -> String {
 }
 
 fn debug(root: *mut TrieNode) {
-    todo!()
+    print_trie(root, String::new(), 0);
+    println!();
 }
 
 fn print_trie(node: *mut TrieNode, word: String, depth: usize) {
