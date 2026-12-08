@@ -80,24 +80,22 @@ fn encode(text: &str) -> Vec<u32> {
         }
     }
 
-    debug(root);
     free_trie(root);
     codes
 }
 
-fn count_nodes(root: *mut TrieNode) -> usize {
-    let mut node_count = 1;
-
-    unsafe {
-        for child in (*root).children {
-            if child != std::ptr::null_mut() {
-                node_count += 1;
-                count_nodes(child);
-            }
-        }
+fn count_nodes(node: *mut TrieNode) -> usize {
+    if node.is_null() {
+        return 0;
     }
 
-    node_count
+    let mut count = 1;
+    unsafe {
+        for child in (*node).children {
+            count += count_nodes(child);
+        }
+    }
+    count
 }
 
 fn decode(codes: &[u32]) -> String {
