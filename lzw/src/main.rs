@@ -87,6 +87,21 @@ fn encode(text: &str) -> Vec<u32> {
     codes
 }
 
+fn count_nodes(root: *mut TrieNode) -> usize {
+    let mut node_count = 1;
+
+    unsafe {
+        for child in (*root).children {
+            if child != std::ptr::null_mut() {
+                node_count += 1;
+                count_nodes(child);
+            }
+        }
+    }
+
+    node_count
+}
+
 fn main() {
     println!("Hello, world!");
 }
