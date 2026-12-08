@@ -147,6 +147,25 @@ fn debug(root: *mut TrieNode) {
     todo!()
 }
 
+fn print_trie(node: *mut TrieNode, word: String, depth: usize) {
+    if node.is_null() {
+        return;
+    }
+
+    unsafe {
+        println!("{}{:?} : {}", "  ".repeat(depth), word, (*node).code);
+
+        for i in 0..ALPHABET_SIZE {
+            let child = (*node).children[i];
+            if !child.is_null() {
+                let mut child_word = word.clone();
+                child_word.push(ALPHABET[i]);
+                print_trie(child, child_word, depth + 1);
+            }
+        }
+    }
+}
+
 fn free_trie(root: *mut TrieNode) {
     if root.is_null() {
         return;
