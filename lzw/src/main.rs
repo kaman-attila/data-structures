@@ -51,6 +51,42 @@ fn init_trie() -> (*mut TrieNode, u32) {
     (root, code)
 }
 
+fn encode(text: &str) -> Vec<u32> {
+    let (root, mut next_code) = init_trie();
+    let mut codes = Vec::new();
+    let mut current = root;
+
+    for c in text.chars() {
+        let index = match letter_index(c) {
+            Some(i) => i,
+            None => panic!("The character: {} is not in the alphabet.", c),
+        };
+
+        unsafe {
+            let child = (*current).children[index];
+
+            if !child.is_null() {
+                current = child;
+            } else {
+                codes.push((*current).code);
+                (*current).children[index] = new_node(next_code);
+                next_code += 1;
+                current = (*root).children[index];
+            }
+        }
+    }
+
+    if current != root {
+        unsafe {
+            codes.push((*current).code);
+        }
+    }
+
+    debug(root);
+    free_trie(root);
+    codes
+}
+
 fn main() {
     println!("Hello, world!");
 }
