@@ -1,4 +1,4 @@
-use std::ptr::null_mut;
+use std::{ops::Index, ptr::null_mut};
 
 const ALPHABET: [char; 28] = [
     'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'l', 'o', 'p', 'q', 'r',
@@ -25,6 +25,16 @@ fn new_node(code: u32) -> *mut TrieNode {
         });
         node
     }
+}
+
+fn letter_index(c: char) -> Option<usize> {
+    for (i, char) in ALPHABET.iter().enumerate() {
+        if &c == char {
+            return Some(i);
+        }
+    }
+
+    None
 }
 
 fn main() {
