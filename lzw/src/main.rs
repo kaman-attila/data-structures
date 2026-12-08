@@ -1,5 +1,3 @@
-use std::{ops::Index, ptr::null_mut};
-
 const ALPHABET: [char; 28] = [
     'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'l', 'o', 'p', 'q', 'r',
     's', 't', 'u', 'v', 'w', 'x', 'y', 'z', ' ',
@@ -100,6 +98,49 @@ fn count_nodes(root: *mut TrieNode) -> usize {
     }
 
     node_count
+}
+
+fn decode(codes: &[u32]) -> String {
+    let mut table: Vec<(u32, char)> = vec![(0, '\0')];
+    for &c in ALPHABET.iter() {
+        table.push((0, c));
+    }
+
+    let mut output = "".to_string();
+    let mut previous: Option<u32> = None;
+
+    for &code in codes {
+        let current: String = if (code as usize) < table.len() {
+            string_of(&table, code)
+        } else if code as usize == table.len() {
+            let p = previous.expect("First code cannot be unknown");
+            let prev_string = string_of(&table, p);
+            let first = prev_string.chars().next().unwrap();
+            format!("{}{}", prev_string, first)
+        } else {
+            panic!("Invalid code: {}", code);
+        };
+
+        if let Some(p) = previous {
+            let first = current.chars().next().unwrap();
+            table.push((p, first));
+        }
+
+        output.push_str(&current);
+        previous = Some(code);
+    }
+
+    output
+}
+
+fn string_of(table: &Vec<(u32, char)>, mut code: u32) -> String {
+    let mut letters = Vec::new();
+    while code != 0 {
+        let (parent, c) = table[code as usize];
+        letters.push(c);
+        code = parent;
+    }
+    letters.iter().rev().collect()
 }
 
 fn debug(root: *mut TrieNode) {
