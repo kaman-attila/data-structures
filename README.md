@@ -14,6 +14,7 @@ Different data structures and algorithms implemented from scratch in Rust, organ
 * `spanning_tree`: Minimum spanning tree finder for weighted undirected graphs using Kruskal (with Union-Find) and Prim algorithms
 * `rope`: Rope text editor data structure built on a weighted binary tree
 * `lzw`: LZW text compression and decompression using a trie with manual memory management
+* `sorting`: Comparison of insertion, merge, quick, heap, counting and radix sort on different inputs
 
 ## Usage
 
