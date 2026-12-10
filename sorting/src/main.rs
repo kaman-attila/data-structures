@@ -1,9 +1,12 @@
+use std::vec;
+
 #[derive(Clone, Copy, Debug)]
 struct Item {
     key: u32,
     id: usize,
 }
 
+#[derive(Clone)]
 struct Stats {
     comparisons: u64,
     moves: u64,
@@ -202,10 +205,17 @@ fn sift_down(heap: &mut [Item], mut index: usize, stats: &mut Stats) {
 }
 
 fn counting_sort(collection: &mut [Item], stats: &mut Stats, max_key: u32) {
-    counting_sort_by(collection, stats, max_key as usize, |item| item.key as usize);
+    counting_sort_by(collection, stats, max_key as usize, |item| {
+        item.key as usize
+    });
 }
 
-fn counting_sort_by(collection: &mut [Item], stats: &mut Stats, max_key: usize, key: impl Fn(&Item) -> usize) {
+fn counting_sort_by(
+    collection: &mut [Item],
+    stats: &mut Stats,
+    max_key: usize,
+    key: impl Fn(&Item) -> usize,
+) {
     let collection_length = collection.len();
 
     if collection_length < 2 {
@@ -245,13 +255,76 @@ fn radix_sort(collection: &mut [Item], stats: &mut Stats) {
         }
     }
 
-    let mut exp =  1;
+    let mut exp = 1;
     while largest / exp >= 1 {
-        counting_sort_by(collection, stats, 9, |item| ((item.key / exp) % 10) as usize);
+        counting_sort_by(collection, stats, 9, |item| {
+            ((item.key / exp) % 10) as usize
+        });
         exp *= 10;
     }
 }
 
 fn main() {
-    println!("Hello, world!");
+    let cases: Vec<(&str, Vec<u32>)> = vec![
+        ("duplicates", vec![5, 3, 8, 3, 1, 5, 2, 5, 6, 1]),
+        ("sorted", (0..1000).collect()),
+        ("reversed", (0..1000).rev().collect()),
+    ];
+
+    let sortings = [
+        "insertion",
+        "merge",
+        "quick (first)",
+        "quick (middle)",
+        "heap",
+        "counting",
+        "radix",
+    ];
+
+    for (case_name, keys) in cases.iter() {
+        let input: Vec<Item> = keys
+            .iter()
+            .enumerate()
+            .map(|(id, &key)| Item { key, id })
+            .collect();
+        let max_key = *keys.iter().max().unwrap();
+
+        println!("=== {} ({} items) ===", case_name, input.len());
+
+        for sorting in sortings {
+            let mut collection = input.clone();
+            let mut stats = Stats {
+                comparisons: 0,
+                moves: 0,
+                max_depth: 0,
+            };
+
+            match sorting {
+                "insertion" => insertion_sort(&mut collection, &mut stats),
+                "merge" => merge_sort(&mut collection, &mut stats),
+                "quick (first)" => quick_sort(&mut collection, &mut stats, Pivot::First),
+                "quick (middle)" => quick_sort(&mut collection, &mut stats, Pivot::Middle),
+                "heap" => heap_sort(&mut collection, &mut stats),
+                "counting" => counting_sort(&mut collection, &mut stats, max_key),
+                "radix" => radix_sort(&mut collection, &mut stats),
+                _ => {}
+            }
+
+            let first: Vec<String> = collection
+                .iter()
+                .take(10)
+                .map(|item| format!("{}({})", item.key, item.id))
+                .collect();
+
+            println!(
+                "{:<15} comparisons: {:>7}, moves: {:>7}, depth: {:>4} | {}",
+                sorting,
+                stats.comparisons,
+                stats.moves,
+                stats.max_depth,
+                first.join(" ")
+            );
+        }
+        println!();
+    }
 }
