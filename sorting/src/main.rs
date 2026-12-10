@@ -201,6 +201,38 @@ fn sift_down(heap: &mut [Item], mut index: usize, stats: &mut Stats) {
     }
 }
 
+fn counting_sort(collection: &mut [Item], stats: &mut Stats, max_key: u32) {
+    let collection_length = collection.len();
+
+    if collection_length < 2 {
+        return;
+    }
+
+    let mut starts = vec![0; max_key as usize + 1];
+    for item in collection.iter() {
+        starts[item.key as usize] += 1;
+    }
+
+    let mut total = 0;
+    for i in 0..starts.len() {
+        let count = starts[i];
+        starts[i] = total;
+        total += count;
+    }
+
+    let mut output = collection.to_vec();
+    for item in collection.iter() {
+        let position = starts[item.key as usize];
+        output[position] = *item;
+        starts[item.key as usize] += 1;
+    }
+
+    for i in 0..collection_length {
+        collection[i] = output[i];
+        stats.moves += 1;
+    }
+}
+
 fn main() {
     println!("Hello, world!");
 }
