@@ -148,6 +148,59 @@ fn partition(collection: &mut [Item], stats: &mut Stats, pivot: Pivot) -> usize 
     i
 }
 
+fn heap_sort(collection: &mut [Item], stats: &mut Stats) {
+    if collection.len() < 2 {
+        return;
+    }
+
+    heapify(collection, stats);
+
+    for end in (1..collection.len()).rev() {
+        collection.swap(0, end);
+        stats.moves += 2;
+        sift_down(&mut collection[..end], 0, stats);
+    }
+}
+
+fn heapify(collection: &mut [Item], stats: &mut Stats) {
+    let mid = collection.len() / 2;
+    for i in (0..mid).rev() {
+        sift_down(collection, i, stats);
+    }
+}
+
+fn sift_down(heap: &mut [Item], mut index: usize, stats: &mut Stats) {
+    let heap_size = heap.len();
+
+    loop {
+        let left_child = 2 * index + 1;
+        let right_child = 2 * index + 2;
+        let mut largest = index;
+
+        if left_child < heap_size {
+            stats.comparisons += 1;
+            if heap[left_child].key > heap[largest].key {
+                largest = left_child;
+            }
+        }
+
+        if right_child < heap_size {
+            stats.comparisons += 1;
+            if heap[right_child].key > heap[largest].key {
+                largest = right_child;
+            }
+        }
+
+        if largest == index {
+            return;
+        }
+
+        heap.swap(index, largest);
+        stats.moves += 2;
+        index = largest;
+    }
+}
+
 fn main() {
     println!("Hello, world!");
 }
