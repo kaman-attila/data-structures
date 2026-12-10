@@ -10,6 +10,12 @@ struct Stats {
     max_depth: u32,
 }
 
+#[derive(Clone, Copy)]
+enum Pivot {
+    First,
+    Middle,
+}
+
 fn insertion_sort(collection: &mut [Item], stats: &mut Stats) {
     let collection_length = collection.len();
 
@@ -95,6 +101,51 @@ fn merge(collection: &mut [Item], buffer: &mut [Item], stats: &mut Stats, mid: u
         j += 1;
         k += 1;
     }
+}
+
+fn quick_sort(collection: &mut [Item], stats: &mut Stats, pivot: Pivot) {
+    quick_sort_recursive(collection, stats, pivot, 1);
+}
+
+fn quick_sort_recursive(collection: &mut [Item], stats: &mut Stats, pivot: Pivot, depth: u32) {
+    if collection.len() < 2 {
+        return;
+    }
+
+    stats.max_depth = stats.max_depth.max(depth);
+
+    let p = partition(collection, stats, pivot);
+
+    quick_sort_recursive(&mut collection[..p], stats, pivot, depth + 1);
+    quick_sort_recursive(&mut collection[p + 1..], stats, pivot, depth + 1);
+}
+
+fn partition(collection: &mut [Item], stats: &mut Stats, pivot: Pivot) -> usize {
+    let last = collection.len() - 1;
+
+    let chosen_pivot = match pivot {
+        Pivot::First => 0,
+        Pivot::Middle => last / 2,
+    };
+
+    collection.swap(chosen_pivot, last);
+    stats.moves += 2;
+    let pivot_key = collection[last].key;
+
+    let mut i: usize = 0;
+    for j in 0..last {
+        stats.comparisons += 1;
+        if collection[j].key < pivot_key {
+            collection.swap(i, j);
+            stats.moves += 2;
+            i += 1;
+        }
+    }
+
+    collection.swap(i, last);
+    stats.moves += 2;
+
+    i
 }
 
 fn main() {
