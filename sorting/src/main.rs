@@ -202,6 +202,10 @@ fn sift_down(heap: &mut [Item], mut index: usize, stats: &mut Stats) {
 }
 
 fn counting_sort(collection: &mut [Item], stats: &mut Stats, max_key: u32) {
+    counting_sort_by(collection, stats, max_key as usize, |item| item.key as usize);
+}
+
+fn counting_sort_by(collection: &mut [Item], stats: &mut Stats, max_key: usize, key: impl Fn(&Item) -> usize) {
     let collection_length = collection.len();
 
     if collection_length < 2 {
@@ -210,7 +214,7 @@ fn counting_sort(collection: &mut [Item], stats: &mut Stats, max_key: u32) {
 
     let mut starts = vec![0; max_key as usize + 1];
     for item in collection.iter() {
-        starts[item.key as usize] += 1;
+        starts[key(item)] += 1;
     }
 
     let mut total = 0;
@@ -222,7 +226,7 @@ fn counting_sort(collection: &mut [Item], stats: &mut Stats, max_key: u32) {
 
     let mut output = collection.to_vec();
     for item in collection.iter() {
-        let position = starts[item.key as usize];
+        let position = key(item);
         output[position] = *item;
         starts[item.key as usize] += 1;
     }
@@ -230,6 +234,21 @@ fn counting_sort(collection: &mut [Item], stats: &mut Stats, max_key: u32) {
     for i in 0..collection_length {
         collection[i] = output[i];
         stats.moves += 1;
+    }
+}
+
+fn radix_sort(collection: &mut [Item], stats: &mut Stats) {
+    let mut largest = 0;
+    for item in collection.iter() {
+        if item.key > largest {
+            largest = item.key;
+        }
+    }
+
+    let mut exp =  1;
+    while largest / exp >= 1 {
+        counting_sort_by(collection, stats, 9, |item| ((item.key / exp) % 10) as usize);
+        exp *= 10;
     }
 }
 
