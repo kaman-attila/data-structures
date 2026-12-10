@@ -1,5 +1,3 @@
-use std::vec;
-
 #[derive(Clone, Copy, Debug)]
 struct Item {
     key: u32,
@@ -236,9 +234,9 @@ fn counting_sort_by(
 
     let mut output = collection.to_vec();
     for item in collection.iter() {
-        let position = key(item);
-        output[position] = *item;
-        starts[item.key as usize] += 1;
+        let k = key(item);
+        output[starts[k]] = *item;
+        starts[k] += 1;
     }
 
     for i in 0..collection_length {
