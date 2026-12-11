@@ -15,6 +15,7 @@ Different data structures and algorithms implemented from scratch in Rust, organ
 * `rope`: Rope text editor data structure built on a weighted binary tree
 * `lzw`: LZW text compression and decompression using a trie with manual memory management
 * `sorting`: Comparison of insertion, merge, quick, heap, counting and radix sort on different inputs
+* `priority_queue`: Generic binary heap priority queue
 
 ## Usage
 

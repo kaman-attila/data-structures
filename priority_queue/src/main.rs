@@ -1,0 +1,19 @@
+struct PriorityQueue<T> {
+    data: Vec<T>,
+}
+
+impl<T: Ord> PriorityQueue<T> {
+    fn new() -> Self
+    fn len(&self) -> usize
+    fn is_empty(&self) -> bool
+    fn peek(&self) -> Option<&T>
+    fn push(&mut self, item: T)
+    fn pop(&mut self) -> Option<T>
+
+    fn sift_up(&mut self, index: usize)
+    fn sift_down(&mut self, index: usize)
+}
+
+fn main() {
+    println!("Hello, world!");
+}
