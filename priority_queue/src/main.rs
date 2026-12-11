@@ -20,13 +20,10 @@ impl<T: Ord> PriorityQueue<T> {
     }
 
     fn push(&mut self, item: T) {
-        let mut i = self.len();
         self.data.push(item);
-
-        while self.data[i] > self.data[(i - 1) / 2] {
-            self.sift_up(i);
-
-            i = (i - 1) / 2;
+        
+        if self.len() > 1 {
+            self.sift_up(self.len() - 1);
         }
     }
 
@@ -36,23 +33,26 @@ impl<T: Ord> PriorityQueue<T> {
 
             let item = self.data.pop();
 
-            let mut i = 0;
-            while self.data[i] > self.data[2 * i + 1] {
-                self.sift_up(i);
+            self.sift_down(0);
 
-                i = 2 * i + 1;
-            }
+            return item;
         }
 
         None
     }
 
     fn sift_up(&mut self, index: usize) {
-        self.data.swap(index, (index - 1) / 2);
+        if self.data[index] > self.data[(index - 1) / 2] {
+            self.data.swap(index, (index - 1) / 2);
+            self.sift_up((index - 1) / 2);
+        }
     }
 
     fn sift_down(&mut self, index: usize) {
-        self.data.swap(index, 2 * index + 1);
+        if self.data[index] > self.data[2 * index + 1] {
+            self.data.swap(index, 2 * index + 1);
+            self.sift_up(2 * index + 1);
+        }
     }
 }
 
