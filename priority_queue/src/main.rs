@@ -28,13 +28,15 @@ impl<T: Ord> PriorityQueue<T> {
     }
 
     fn pop(&mut self) -> Option<T> {
-        let n = self.len();
-        if n > 2 {
+        if !self.is_empty() {
+            let n = self.len();
             self.data.swap(0, n - 1);
 
             let item = self.data.pop();
 
-            self.sift_down(0);
+            if n > 1 {
+                self.sift_down(0);
+            }
 
             return item;
         }
@@ -45,7 +47,9 @@ impl<T: Ord> PriorityQueue<T> {
     fn sift_up(&mut self, index: usize) {
         if self.data[index] > self.data[(index - 1) / 2] {
             self.data.swap(index, (index - 1) / 2);
-            self.sift_up((index - 1) / 2);
+            if (index - 1) / 2 != 0 {
+                self.sift_up((index - 1) / 2);
+            }
         }
     }
 
