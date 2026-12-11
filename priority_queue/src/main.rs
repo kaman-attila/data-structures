@@ -3,7 +3,9 @@ struct PriorityQueue<T> {
 }
 
 impl<T: Ord> PriorityQueue<T> {
-    fn new() -> Self
+    fn new() -> Self {
+        PriorityQueue { data: vec![] }
+    }
     fn len(&self) -> usize
     fn is_empty(&self) -> bool
     fn peek(&self) -> Option<&T>
