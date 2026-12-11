@@ -79,7 +79,7 @@ impl<T: Ord> PriorityQueue<T> {
     }
 }
 
-#[derive(Eq, PartialEq, PartialOrd)]
+#[derive(Eq, PartialEq)]
 struct Patient {
     name: String,
     urgency: u8,
@@ -96,11 +96,17 @@ impl std::fmt::Display for Patient {
     }
 }
 
+impl PartialOrd for Patient {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
 impl Ord for Patient {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         self.urgency
             .cmp(&other.urgency)
-            .then(self.arrival.cmp(&other.arrival))
+            .then(other.arrival.cmp(&self.arrival))
     }
 }
 
@@ -115,8 +121,22 @@ fn main() {
             urgency,
             arrival,
         });
+    }
 
-        println!("Next patient: {}", room.peek().unwrap());
-        println!("Treated: {}", room.pop().unwrap());
+    println!("Next patient: {}", room.peek().unwrap());
+    println!("Treated: {}", room.pop().unwrap());
+
+    for (name, urgency) in [("Eszter", 1), ("Feri", 4)] {
+        arrival += 1;
+        room.push(Patient {
+            name: name.to_string(),
+            urgency,
+            arrival,
+        });
+    }
+
+    println!("Waiting: {}", room.len());
+    while let Some(patient) = room.pop() {
+        println!("Treated: {}", patient);
     }
 }
