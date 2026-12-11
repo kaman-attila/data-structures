@@ -22,9 +22,7 @@ impl<T: Ord> PriorityQueue<T> {
     fn push(&mut self, item: T) {
         self.data.push(item);
 
-        if self.len() > 1 {
-            self.sift_up(self.len() - 1);
-        }
+        self.sift_up(self.len() - 1);
     }
 
     fn pop(&mut self) -> Option<T> {
@@ -44,24 +42,44 @@ impl<T: Ord> PriorityQueue<T> {
         None
     }
 
-    fn sift_up(&mut self, index: usize) {
-        if self.data[index] > self.data[(index - 1) / 2] {
-            self.data.swap(index, (index - 1) / 2);
-            if (index - 1) / 2 != 0 {
-                self.sift_up((index - 1) / 2);
+    fn sift_up(&mut self, mut index: usize) {
+        while index > 0 {
+            let parent = (index - 1) / 2;
+            if self.data[index] <= self.data[parent] {
+                return;
             }
+            self.data.swap(index, parent);
+            index = parent;
         }
     }
 
-    fn sift_down(&mut self, index: usize) {
-        if self.data[index] > self.data[2 * index + 1] {
-            self.data.swap(index, 2 * index + 1);
-            self.sift_up(2 * index + 1);
+    fn sift_down(&mut self, mut index: usize) {
+        let n = self.len();
+
+        loop {
+            let left = 2 * index + 1;
+            let right = 2 * index + 2;
+            let mut largest = index;
+
+            if left < n && self.data[left] > self.data[largest] {
+                largest = left;
+            }
+
+            if right < n && self.data[right] > self.data[largest] {
+                largest = right;
+            }
+
+            if largest == index {
+                return;
+            }
+
+            self.data.swap(index, largest);
+            index = largest;
         }
     }
 }
 
-#[derive(Eq, Ord, PartialEq, PartialOrd)]
+#[derive(Eq, PartialEq, PartialOrd)]
 struct Patient {
     name: String,
     urgency: u8,
@@ -78,6 +96,14 @@ impl std::fmt::Display for Patient {
     }
 }
 
+impl Ord for Patient {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        self.urgency
+            .cmp(&other.urgency)
+            .then(self.arrival.cmp(&other.arrival))
+    }
+}
+
 fn main() {
     let mut room: PriorityQueue<Patient> = PriorityQueue::new();
     let mut arrival = 0;
@@ -89,8 +115,8 @@ fn main() {
             urgency,
             arrival,
         });
-    }
 
-    println!("Next patient: {}", room.peek().unwrap());
-    println!("Treated: {}", room.pop().unwrap());
+        println!("Next patient: {}", room.peek().unwrap());
+        println!("Treated: {}", room.pop().unwrap());
+    }
 }
