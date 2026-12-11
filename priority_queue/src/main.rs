@@ -6,7 +6,16 @@ impl<T: Ord> PriorityQueue<T> {
     fn new() -> Self {
         PriorityQueue { data: vec![] }
     }
-    fn len(&self) -> usize
+
+    fn len(&self) -> usize {
+        let mut count = 0;
+        for _ in &self.data {
+            count += 1;
+        }
+
+        count
+    }
+
     fn is_empty(&self) -> bool
     fn peek(&self) -> Option<&T>
     fn push(&mut self, item: T)
