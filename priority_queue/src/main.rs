@@ -21,15 +21,16 @@ impl<T: Ord> PriorityQueue<T> {
 
     fn push(&mut self, item: T) {
         self.data.push(item);
-        
+
         if self.len() > 1 {
             self.sift_up(self.len() - 1);
         }
     }
 
     fn pop(&mut self) -> Option<T> {
-        if self.len() > 2 {
-            self.data.swap(0, self.len() - 1);
+        let n = self.len();
+        if n > 2 {
+            self.data.swap(0, n - 1);
 
             let item = self.data.pop();
 
@@ -56,6 +57,36 @@ impl<T: Ord> PriorityQueue<T> {
     }
 }
 
+#[derive(Eq, Ord, PartialEq, PartialOrd)]
+struct Patient {
+    name: String,
+    urgency: u8,
+    arrival: u32,
+}
+
+impl std::fmt::Display for Patient {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "{} (urgency: {}, arrival: {})",
+            self.name, self.urgency, self.arrival
+        )
+    }
+}
+
 fn main() {
-    println!("Hello, world!");
+    let mut room: PriorityQueue<Patient> = PriorityQueue::new();
+    let mut arrival = 0;
+
+    for (name, urgency) in [("Anna", 2), ("Bence", 5), ("Csilla", 3), ("Dani", 5)] {
+        arrival += 1;
+        room.push(Patient {
+            name: name.to_string(),
+            urgency,
+            arrival,
+        });
+    }
+
+    println!("Next patient: {}", room.peek().unwrap());
+    println!("Treated: {}", room.pop().unwrap());
 }
