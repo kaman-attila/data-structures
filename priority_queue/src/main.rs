@@ -16,7 +16,10 @@ impl<T: Ord> PriorityQueue<T> {
         count
     }
 
-    fn is_empty(&self) -> bool
+    fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
     fn peek(&self) -> Option<&T>
     fn push(&mut self, item: T)
     fn pop(&mut self) -> Option<T>
